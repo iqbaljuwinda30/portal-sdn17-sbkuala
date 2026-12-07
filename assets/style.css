@@ -14,3 +14,33 @@
 footer .footer-logo{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
 footer .footer-brand b{font-family:'Plus Jakarta Sans';font-size:12px;letter-spacing:.3px}
 @media(max-width:480px){.brand-logo{width:43px;height:43px}.profile-logo{height:185px}.footer-brand{gap:9px}}
+
+
+/* Perbaikan tegas ukuran logo agar tidak menutupi konten */
+.site-header .brand-logo {
+  display: block !important; width: 46px !important; height: 46px !important;
+  max-width: 46px !important; max-height: 46px !important; object-fit: contain !important;
+}
+.hero { isolation: isolate; }
+.hero-art {
+  flex: 0 0 320px !important; width: 320px !important; height: 300px !important;
+  max-width: 40% !important; min-width: 0 !important; overflow: hidden !important;
+}
+.hero-art img.hero-logo {
+  display: block !important; width: 190px !important; height: 190px !important;
+  max-width: 190px !important; max-height: 190px !important;
+  object-fit: contain !important; position: relative !important;
+}
+.profile-visual { overflow: hidden; min-width: 0; }
+.profile-visual img.profile-logo {
+  display: block !important; width: 160px !important; height: 160px !important;
+  max-width: 70% !important; max-height: 160px !important; object-fit: contain !important;
+}
+footer .footer-logo {
+  display: block !important; width: 44px !important; height: 44px !important;
+  max-width: 44px !important; max-height: 44px !important; object-fit: contain !important;
+}
+@media (max-width: 800px) {
+  .hero-art { display: none !important; }
+  .site-header .brand-logo { width: 40px !important; height: 40px !important; }
+}
