@@ -44,11 +44,14 @@ export async function onRequestPost({ request, env }) {
       }, 403);
     }
 
-    if (!accessToken || token !== accessToken) {
-      return json({
-        error: 'Nama atau token akses tidak sesuai.'
-      }, 401);
-    }
+    const submittedToken = String(token).trim();
+const savedToken = String(accessToken ?? '').trim();
+
+if (!savedToken || submittedToken !== savedToken) {
+  return json({
+    error: 'Nama atau token akses tidak sesuai.'
+  }, 401);
+}
 
     // Buat token perangkat
     const deviceToken =
