@@ -14,11 +14,15 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || 'Portal SDN 17 Sarang Burung Kuala';
-  const options = {
-    body: payload.notification?.body || 'Ada permintaan aktivasi e-Rapor.',
-    icon: '/favicon.ico'
-  };
+  // Pesan yang memiliki notification payload
+  // ditampilkan otomatis oleh Firebase di latar belakang.
+  if (payload.notification) return;
 
-  self.registration.showNotification(title, options);
+  const title = 'Portal SDN 17 Sarang Burung Kuala';
+
+  self.registration.showNotification(title, {
+    body: payload.data?.body || 'Ada permintaan aktivasi e-Rapor.',
+    icon: '/favicon.ico',
+    tag: 'erapor-request'
+  });
 });
