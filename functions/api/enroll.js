@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
       }, 403);
     }
 
-    const submittedToken = String(token).trim();
+   const submittedToken = String(token).trim();
 const savedToken = String(accessToken ?? '').trim();
 
 if (!savedToken || submittedToken !== savedToken) {
