@@ -38,11 +38,49 @@ $('requestBtn').addEventListener('click',async()=>{if(!configured||!device)retur
 let operatorUser=null, realtimeChannel=null;
 async function refreshRequests(){if(!db||!operatorUser)return;const {data,error}=await db.from('access_requests').select('id,teacher_name,created_at,status').order('created_at',{ascending:false}).limit(50);if(error){$('requestsList').innerHTML='<p class="muted">Tidak dapat memuat permintaan. Periksa hak akses operator.</p>';return;}if(!data.length){$('requestsList').innerHTML='<p class="muted">Belum ada permintaan akses.</p>';return;} $('requestsList').innerHTML=data.map(r=>`<div class="request-item"><div><b>${escapeHtml(r.teacher_name)}</b><small>${new Date(r.created_at).toLocaleString('id-ID')} · ${escapeHtml(r.status)}</small></div>${r.status==='menunggu'?`<button class="btn btn-primary" data-done="${r.id}">Tandai selesai</button>`:''}</div>`).join('');document.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',()=>completeRequest(b.dataset.done)));}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function setServer(active){const {error}=await db.from('portal_settings').upsert({key:'server_active',value:active?'true':'false',updated_at:new Date().toISOString()});if(error)return toast(error.message);$('adminServerStatus').textContent=active?'Laptop aktif':'Belum aktif';$('serverStatus').textContent=active?'Laptop operator sudah aktif':'Laptop operator belum aktif';$('serverNote').textContent=active?'Silakan buka alamat e-Rapor sekolah.':'Silakan kirim permintaan kepada operator.';$('serverDot').style.background=active?'#1aaf70':'#e4a12c';toast('Status server diperbarui.');}
+async function setServer(active){
+  const {error}=await db.from('portal_settings').upsert({
+    key:'server_active',
+    value:active?'true':'false',
+    updated_at:new Date().toISOString()
+  });
+
+  if(error)return toast(error.message);
+
+  $('adminServerStatus').textContent=active?'Laptop aktif':'Belum aktif';
+  updateServerDisplay(active);
+  toast('Status server diperbarui.');
+}
+
+function updateServerDisplay(active){
+  $('serverStatus').textContent=active
+    ?'Laptop operator sudah aktif'
+    :'Laptop operator belum aktif';
+
+  $('serverNote').textContent=active
+    ?'Laptop siap digunakan. Klik tombol Buka e-Rapor.'
+    :'Silakan kirim permintaan kepada operator.';
+
+  $('serverDot').style.background=active?'#1aaf70':'#e4a12c';
+
+  const openBtn=$('openEraporBtn');
+  if(openBtn) openBtn.classList.toggle('hidden',!active);
+}
 async function completeRequest(id){const {error}=await db.from('access_requests').update({status:'diproses_selesai'}).eq('id',id);if(error)return toast(error.message);toast('Permintaan ditandai selesai.');refreshRequests();}
 $('loginBtn').addEventListener('click',async()=>{if(!db)return toast('Supabase belum dikonfigurasi.');const email=$('operatorEmail').value.trim(),password=$('operatorPassword').value;if(!email||!password)return toast('Isi email dan password.');const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return toast(error.message);operatorUser=data.user;const {data:allowed,error:checkError}=await db.from('operator_users').select('user_id').eq('user_id',operatorUser.id).maybeSingle();if(checkError||!allowed){await db.auth.signOut();operatorUser=null;return toast('Akun ini belum diberi hak operator.');}$('operatorLogin').classList.add('hidden');$('operatorDashboard').classList.remove('hidden');$('operatorWelcome').textContent=operatorUser.email;await refreshRequests();const {data:setting}=await db.from('portal_settings').select('value').eq('key','server_active').maybeSingle();const active=setting?.value==='true';$('adminServerStatus').textContent=active?'Laptop aktif':'Belum aktif';$('serverStatus').textContent=active?'Laptop operator sudah aktif':'Laptop operator belum aktif';$('serverDot').style.background=active?'#1aaf70':'#e4a12c';realtimeChannel=db.channel('operator-requests').on('postgres_changes',{event:'*',schema:'public',table:'access_requests'},refreshRequests).subscribe();});
 $('logoutBtn').addEventListener('click',async()=>{if(realtimeChannel)await db.removeChannel(realtimeChannel);await db.auth.signOut();operatorUser=null;$('operatorDashboard').classList.add('hidden');$('operatorLogin').classList.remove('hidden');});
 $('serverOnBtn').addEventListener('click',()=>setServer(true));$('serverOffBtn').addEventListener('click',()=>setServer(false));
 
-async function refreshPublicStatus(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)return;const s=await r.json();$('serverStatus').textContent=s.active?'Laptop operator sudah aktif':'Laptop operator belum aktif';$('serverNote').textContent=s.active?'Silakan buka alamat e-Rapor sekolah.':'Silakan kirim permintaan kepada operator.';$('serverDot').style.background=s.active?'#1aaf70':'#e4a12c';}catch{}}
+async function refreshPublicStatus(){
+  try{
+    const r=await fetch('/api/status',{cache:'no-store'});
+    if(!r.ok)return;
+
+    const s=await r.json();
+    updateServerDisplay(s.active===true);
+  }catch{}
+}
+
+refreshPublicStatus();
+setInterval(refreshPublicStatus,20000);
 refreshPublicStatus();setInterval(refreshPublicStatus,20000);
