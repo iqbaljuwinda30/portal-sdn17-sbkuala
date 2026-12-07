@@ -44,3 +44,165 @@ footer .footer-logo {
   .hero-art { display: none !important; }
   .site-header .brand-logo { width: 40px !important; height: 40px !important; }
 }
+
+
+/* ===== Penyempurnaan visual portal sekolah ===== */
+:root {
+  --navy:#123f6b;
+  --blue:#176eaa;
+  --sky:#edf6fc;
+  --ink:#17334c;
+  --muted:#687f92;
+  --line:#e1eaf1;
+  --shadow:0 20px 60px rgba(18,63,107,.10);
+}
+body { color:var(--ink); line-height:1.6; }
+.site-header {
+  height:78px;
+  padding-inline:clamp(22px,6vw,92px);
+  box-shadow:0 4px 22px rgba(18,63,107,.035);
+  backdrop-filter:blur(14px);
+}
+.brand { gap:13px; }
+.brand b { letter-spacing:.15px; }
+.brand small { letter-spacing:.1px; }
+nav { gap:clamp(15px,2vw,28px); }
+nav a { transition:color .2s ease, background .2s ease, transform .2s ease; }
+.nav-cta { box-shadow:0 7px 18px rgba(16,63,112,.15); }
+.hero {
+  min-height:520px;
+  padding:clamp(64px,8vw,100px) max(8vw,28px);
+  background:
+    radial-gradient(ellipse at 84% 18%,rgba(89,173,226,.30),transparent 34%),
+    linear-gradient(112deg,#103c68 0%,#14558c 56%,#1d70a8 100%);
+}
+.hero:before {
+  content:"";
+  position:absolute;
+  width:420px;height:420px;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:50%;
+  right:8%;bottom:-300px;
+}
+.hero-content { max-width:620px; }
+.hero h1 { letter-spacing:-2.1px; }
+.hero p { max-width:500px; }
+.hero-art { margin-right:clamp(1%,4vw,7%); }
+.hero-logo { filter:drop-shadow(0 22px 30px rgba(0,0,0,.22)); }
+.art-card {
+  min-width:190px;
+  padding:17px 21px;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 18px 50px rgba(5,35,64,.18);
+}
+.quick-links {
+  max-width:1120px;
+  padding:22px 25px;
+  border:1px solid rgba(221,234,244,.85);
+  box-shadow:0 22px 65px rgba(17,62,103,.11);
+}
+.quick-links a { transition:transform .2s ease; }
+.quick-links a:hover { transform:translateY(-3px); }
+.quick-links span { font-size:23px; }
+.section { padding-block:clamp(68px,8vw,100px); }
+.section-heading { margin-bottom:48px; }
+.section-heading h2,.erapor-intro h2 {
+  letter-spacing:-.8px;
+  color:#163b5c;
+}
+.profile-grid { max-width:1080px; gap:clamp(30px,5vw,66px); }
+.profile-visual {
+  min-height:370px;
+  border:1px solid #d8eaf7;
+  background:
+    radial-gradient(circle at 50% 36%,rgba(255,255,255,.92),transparent 44%),
+    linear-gradient(145deg,#edf7fd,#d6ebf9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+.profile-visual img.profile-logo {
+  width:190px;height:190px;max-width:75%;max-height:190px;
+}
+.profile-copy h3 { color:#153e60; letter-spacing:-.5px; }
+.info-row { grid-template-columns:125px 1fr; font-size:13px; }
+.info-row b { line-height:1.55; }
+.commitment-section {
+  padding:78px max(8vw,28px) 88px;
+  background:linear-gradient(180deg,#f4f9fd 0%,#fff 100%);
+}
+.commitment-inner { max-width:1080px;margin:auto; }
+.commitment-heading { max-width:620px;margin:0 auto 36px;text-align:center; }
+.commitment-heading h2 {
+  margin:12px 0;
+  font:800 clamp(25px,3.2vw,34px)/1.2 'Plus Jakarta Sans';
+  letter-spacing:-.8px;color:#163b5c;
+}
+.commitment-heading p { margin:0;color:var(--muted);font-size:14px;line-height:1.8; }
+.commitment-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px; }
+.commitment-card {
+  padding:27px 25px 29px;
+  background:#fff;
+  border:1px solid #e1ebf3;
+  border-radius:17px;
+  box-shadow:0 12px 35px rgba(17,62,103,.055);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.commitment-card:hover { transform:translateY(-5px);box-shadow:0 20px 45px rgba(17,62,103,.10); }
+.commitment-icon {
+  display:grid;place-items:center;
+  width:43px;height:43px;margin-bottom:17px;
+  border-radius:13px;background:#eaf4fb;color:#176eaa;font-size:21px;
+}
+.commitment-card h3 {
+  margin:0 0 8px;font:800 16px 'Plus Jakarta Sans';color:#173d5c;
+}
+.commitment-card p { margin:0;color:var(--muted);font-size:13px;line-height:1.75; }
+.section-soft { background:#f5f9fc; }
+.empty-state {
+  border:1px solid #e2ebf2;
+  box-shadow:0 15px 40px rgba(17,62,103,.045);
+}
+.erapor-section {
+  background:linear-gradient(115deg,#fff 0%,#f1f8fd 100%);
+}
+.request-card,.operator-card {
+  border-color:#e2ebf2;
+  box-shadow:0 22px 60px rgba(17,62,103,.09);
+}
+.request-card input,.operator-card input { min-height:46px; }
+.btn { transition:transform .2s ease,box-shadow .2s ease,background .2s ease; }
+.btn:hover { transform:translateY(-2px); }
+.btn-primary { box-shadow:0 8px 18px rgba(16,63,112,.14); }
+footer { padding-block:40px 34px;background:linear-gradient(120deg,#0d345b,#124b7b); }
+.footer-location { margin-top:-5px;color:#a9c4d9; }
+:focus-visible { outline:3px solid #79bce9;outline-offset:3px; }
+@media(max-width:800px) {
+  .site-header { padding-inline:20px; }
+  .hero { min-height:450px;padding:66px 7vw 78px; }
+  .hero h1 { letter-spacing:-1.3px; }
+  .quick-links { margin:0; }
+  .commitment-section { padding:65px 6vw 70px; }
+  .commitment-grid { grid-template-columns:1fr;gap:13px; }
+  .commitment-card { padding:22px; }
+  .profile-visual { min-height:280px; }
+}
+@media(max-width:480px) {
+  .site-header { height:70px; }
+  nav { top:70px; }
+  .hero { min-height:430px; }
+  .hero h1 { font-size:34px; }
+  .quick-links { grid-template-columns:1fr;gap:0; }
+  .quick-links a {
+    grid-template-columns:30px 1fr;
+    grid-template-rows:auto auto;
+    align-items:center;
+    padding:13px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  .quick-links a:last-child { border-bottom:0; }
+  .quick-links span { grid-row:1 / span 2; }
+  .quick-links small { grid-column:2; }
+  .info-row { grid-template-columns:1fr;gap:3px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important;transition:none!important; }
+}
