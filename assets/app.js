@@ -14,7 +14,25 @@ try { device = JSON.parse(localStorage.getItem(deviceKey) || 'null'); } catch {}
 function showDevice(){ $('enrollPanel').classList.toggle('hidden',!!device); $('requestPanel').classList.toggle('hidden',!device); if(device) $('registeredAs').textContent=`Perangkat terdaftar atas nama ${device.name}.`; }
 showDevice();
 if(!configured){ $('enrollMessage').textContent='Portal sedang tahap pemasangan. Konfigurasi Supabase perlu diisi sebelum layanan diaktifkan.'; $('requestMessage').textContent='Layanan akan aktif setelah konfigurasi database selesai.'; $('loginMessage').textContent='Supabase belum dikonfigurasi. Ikuti PETUNJUK-PENYIAPAN.md.'; }
-async function api(path, body){ const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const data=await res.json().catch(()=>({error:'Respons server tidak valid'})); if(!res.ok) throw new Error(data.error||'Permintaan gagal'); return data; }
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
+  const data = await res.json().catch(() => ({
+    error: 'Respons server tidak valid'
+  }));
+
+  if (!res.ok) {
+    throw new Error(
+      `${data.error || 'Permintaan gagal'} | Status: ${data.status || res.status} | Detail: ${data.detail || '-'}`
+    );
+  }
+
+  return data;
+}
 $('enrollBtn').addEventListener('click',async()=>{ if(!configured)return toast('Layanan belum dikonfigurasi operator.'); const name=$('teacherName').value.trim(), token=$('accessToken').value.trim(); if(!name||!token)return toast('Isi nama guru dan token akses.'); $('enrollBtn').disabled=true; try{const result=await api('/api/enroll',{name,token}); device={name:result.name,device_token:result.device_token}; localStorage.setItem(deviceKey,JSON.stringify(device)); showDevice(); toast('Perangkat berhasil diaktifkan.');}catch(e){$('enrollMessage').textContent=e.message;toast(e.message);}finally{$('enrollBtn').disabled=false;}});
 $('requestBtn').addEventListener('click',async()=>{if(!configured||!device)return toast('Perangkat belum terdaftar.');$('requestBtn').disabled=true;try{await api('/api/request',{device_token:device.device_token});$('requestMessage').textContent='Permintaan terkirim. Silakan tunggu konfirmasi operator.';toast('Permintaan berhasil dikirim ke operator.');}catch(e){$('requestMessage').textContent=e.message;toast(e.message);}finally{$('requestBtn').disabled=false;}});
 let operatorUser=null, realtimeChannel=null;
