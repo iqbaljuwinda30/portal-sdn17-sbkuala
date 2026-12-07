@@ -74,11 +74,16 @@ export async function onRequestPost({ request, env }) {
       }
     );
 
-    if (!response.ok) {
-      return json({
-        error: 'Gagal mendaftarkan perangkat. Hubungi operator.'
-      }, 500);
-    }
+   if (!response.ok) {
+  const errorDetail = await response.text();
+  console.error('SUPABASE INSERT ERROR:', response.status, errorDetail);
+
+  return json({
+    error: 'Gagal menyimpan perangkat.',
+    status: response.status,
+    detail: errorDetail
+  }, 500);
+}
 
     return json({
       name: cleanName,
