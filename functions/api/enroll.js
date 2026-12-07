@@ -34,15 +34,14 @@ export async function onRequestPost({ request, env }) {
       item => item.key === 'access_token'
     )?.value;
 
-    const serverActive = settings.find(
-      item => item.key === 'server_active'
-    )?.value;
+    const submittedToken = String(token).trim();
+const savedToken = String(accessToken ?? '').trim();
 
-    if (serverActive !== 'true') {
-      return json({
-        error: 'Laptop operator belum aktif.'
-      }, 403);
-    }
+if (!savedToken || submittedToken !== savedToken) {
+  return json({
+    error: 'Nama atau token akses tidak sesuai.'
+  }, 401);
+}
 
    const submittedToken = String(token).trim();
 const savedToken = String(accessToken ?? '').trim();
