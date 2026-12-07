@@ -1,3 +1,7 @@
 name = "sdn17-portal"
 compatibility_date = "2026-12-07"
 pages_build_output_dir = "."
+
+[vars]
+SUPABASE_URL = "https://bnriwonlgpndrojwiann.supabase.co/rest/v1/"
+ENROLLMENT_OPEN = "true"
