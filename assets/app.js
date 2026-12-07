@@ -84,3 +84,90 @@ async function refreshPublicStatus(){
 refreshPublicStatus();
 setInterval(refreshPublicStatus,20000);
 refreshPublicStatus();setInterval(refreshPublicStatus,20000);
+
+// =====================================
+// FIREBASE PUSH NOTIFICATION - OPERATOR
+// =====================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC-IIyMHkRTr-oy3EK1GyIoblMXok0unbI",
+  authDomain: "portal-sdn-17-sb-kuala.firebaseapp.com",
+  projectId: "portal-sdn-17-sb-kuala",
+  storageBucket: "portal-sdn-17-sb-kuala.firebasestorage.app",
+  messagingSenderId: "691876333564",
+  appId: "1:691876333564:web:25d263095a92815c929479"
+};
+
+const VAPID_KEY = "BEDAFr_xZIgnFCPrC8RnJzh9Dn4uOHrSNRugVzm9ZgTc1sMRLMZYpDhQr3ctxqqMyVUMoukNtpyh8KANAJNWpl0";
+
+async function enableOperatorPush() {
+  const button = $('enablePushBtn');
+  const status = $('pushStatus');
+
+  if (!operatorUser || !db) {
+    toast('Silakan login sebagai operator terlebih dahulu.');
+    return;
+  }
+
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    toast('Browser ini belum mendukung notifikasi web.');
+    return;
+  }
+
+  if (!window.firebase || !firebase.messaging) {
+    toast('SDK Firebase belum dimuat. Periksa index.html.');
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'Mengaktifkan notifikasi...';
+
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== 'granted') {
+      throw new Error('Izin notifikasi belum diberikan.');
+    }
+
+    const registration = await navigator.serviceWorker.register(
+      '/firebase-messaging-sw.js'
+    );
+
+    const messaging = firebase.messaging();
+
+    const token = await messaging.getToken({
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+      throw new Error('Token notifikasi belum berhasil dibuat.');
+    }
+
+    const { error } = await db
+      .from('operator_push_tokens')
+      .upsert({
+        user_id: operatorUser.id,
+        fcm_token: token,
+        active: true,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'fcm_token' });
+
+    if (error) throw error;
+
+    status.textContent = 'Notifikasi HP berhasil diaktifkan.';
+    toast('HP operator berhasil didaftarkan!');
+
+  } catch (error) {
+    status.textContent = 'Notifikasi belum aktif.';
+    toast(error.message || 'Gagal mengaktifkan notifikasi.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('enablePushBtn').addEventListener('click', enableOperatorPush);
