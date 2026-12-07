@@ -27,9 +27,19 @@
    target="_blank" rel="noopener noreferrer">
   Buka e-Rapor →
 </a><small class="form-note" id="requestMessage">Operator akan menerima permintaan Anda.</small></div></div></section>
-    <section class="section section-soft" id="operator"><div class="section-heading"><span class="eyebrow blue">KHUSUS PENGELOLA</span><h2>Panel Operator</h2><p>Masuk untuk memantau permintaan guru dan memperbarui status layanan.</p></div><div class="operator-card"><div id="operatorLogin"><h3>Login Operator</h3><label for="operatorEmail">Email operator</label><input id="operatorEmail" type="email" placeholder="Email yang terdaftar"/><label for="operatorPassword">Password</label><input id="operatorPassword" type="password" placeholder="Password"/><button class="btn btn-primary full" id="loginBtn">Masuk</button><small class="form-note" id="loginMessage">Akun operator dibuat melalui Supabase Auth dan diberi hak operator di database.</small></div><div id="operatorDashboard" class="hidden"><div class="dashboard-head"><div><h3>Permintaan Guru</h3><p id="operatorWelcome">Panel operator</p></div><button class="btn btn-outline-dark" id="logoutBtn">Keluar</button></div><div class="server-control"><div><b>Status laptop operator</b><small id="adminServerStatus">Belum aktif</small></div><button class="btn btn-primary" id="serverOnBtn">Laptop Sudah Aktif</button><button class="btn btn-outline-dark" id="serverOffBtn">Nonaktifkan</button></div><div id="requestsList" class="requests-list"><p class="muted">Memuat permintaan...</p></div></div></div></section>
+    <section class="section section-soft" id="operator"><div class="section-heading"><span class="eyebrow blue">KHUSUS PENGELOLA</span><h2>Panel Operator</h2><p>Masuk untuk memantau permintaan guru dan memperbarui status layanan.</p></div><div class="operator-card"><div id="operatorLogin"><h3>Login Operator</h3><label for="operatorEmail">Email operator</label><input id="operatorEmail" type="email" placeholder="Email yang terdaftar"/><label for="operatorPassword">Password</label><input id="operatorPassword" type="password" placeholder="Password"/><button class="btn btn-primary full" id="loginBtn">Masuk</button><small class="form-note" id="loginMessage">Akun operator dibuat melalui Supabase Auth dan diberi hak operator di database.</small></div><div id="operatorDashboard" class="hidden"><div class="dashboard-head"><div><h3>Permintaan Guru</h3><p id="operatorWelcome">Panel operator</p></div><button class="btn btn-outline-dark" id="logoutBtn">Keluar</button></div><div class="server-control"><div><div class="server-control">
+  <div>
+    <b>Notifikasi HP Operator</b>
+    <small id="pushStatus">Notifikasi belum diaktifkan</small>
+  </div>
+  <button class="btn btn-primary" id="enablePushBtn">
+    Aktifkan Notifikasi HP
+  </button>
+</div><b>Status laptop operator</b><small id="adminServerStatus">Belum aktif</small></div><button class="btn btn-primary" id="serverOnBtn">Laptop Sudah Aktif</button><button class="btn btn-outline-dark" id="serverOffBtn">Nonaktifkan</button></div><div id="requestsList" class="requests-list"><p class="muted">Memuat permintaan...</p></div></div></div></section>
   </main>
   <footer><div class="footer-brand"><span class="brand-mark">17</span><b>SDN 17 SARANG BURUNG KUALA</b></div><p>Portal Informasi dan Layanan Sekolah</p><small>© <span id="year"></span> SDN 17 Sarang Burung Kuala</small></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
   <script src="/assets/app.js"></script>
 </body></html>
