@@ -138,6 +138,23 @@ async function enableOperatorPush() {
     );
 
     const messaging = firebase.messaging();
+    if (!window.foregroundPushRegistered) {
+  window.foregroundPushRegistered = true;
+
+  messaging.onMessage(async (payload) => {
+    const title = payload.notification?.title ||
+      'Permintaan aktivasi e-Rapor';
+
+    const body = payload.notification?.body ||
+      'Ada permintaan aktivasi e-Rapor.';
+
+    await registration.showNotification(title, {
+      body,
+      icon: '/favicon.ico',
+      tag: 'erapor-request'
+    });
+  });
+}
 
     const token = await messaging.getToken({
       vapidKey: VAPID_KEY,
