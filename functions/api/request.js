@@ -21,11 +21,14 @@ export async function onRequestPost({ request, env }) {
     const rows = await lookup.json();
 
     if (!rows.length) {
-      return json({ error: 'Akses perangkat tidak ditemukan. Hubungi operator.' }, 401);
+      return json({
+        error: 'Akses perangkat tidak ditemukan. Hubungi operator.'
+      }, 401);
     }
 
     const device = rows[0];
 
+    // Simpan permintaan guru
     const insert = await fetch(
       `${env.SUPABASE_URL}/rest/v1/access_requests`,
       {
@@ -43,31 +46,70 @@ export async function onRequestPost({ request, env }) {
     );
 
     if (!insert.ok) {
-      return json({ error: 'Permintaan gagal disimpan. Silakan coba lagi.' }, 500);
+      return json({
+        error: 'Permintaan gagal disimpan.'
+      }, 500);
     }
 
-    // Kirim notifikasi setelah permintaan berhasil disimpan.
+    // Diagnostik pengiriman notifikasi
+    let notification;
+
     try {
-      await sendOperatorNotification(env, device.teacher_name);
+      notification = await sendOperatorNotification(
+        env,
+        device.teacher_name
+      );
     } catch (error) {
-      console.error('Push notification gagal:', error.message);
+      console.error('PUSH ERROR:', error.message);
+
+      notification = {
+        status: 'failed',
+        details: error.message
+      };
     }
 
-    return json({ ok: true });
+    return json({
+      ok: true,
+      message: 'Permintaan berhasil disimpan.',
+      notification
+    });
 
   } catch (error) {
-    console.error(error);
-    return json({ error: 'Terjadi kesalahan server.' }, 500);
+    console.error('REQUEST ERROR:', error.message);
+
+    return json({
+      error: 'Terjadi kesalahan server.'
+    }, 500);
   }
 }
 
 async function sendOperatorNotification(env, teacherName) {
   if (!env.FIREBASE_SERVICE_ACCOUNT) {
-    throw new Error('Firebase service account belum dikonfigurasi.');
+    return {
+      status: 'failed',
+      details: 'FIREBASE_SERVICE_ACCOUNT belum dikonfigurasi.'
+    };
   }
 
-  const serviceAccount = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
-  const accessToken = await getFirebaseAccessToken(serviceAccount);
+  let account;
+
+  try {
+    account = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  } catch {
+    return {
+      status: 'failed',
+      details: 'Format FIREBASE_SERVICE_ACCOUNT tidak valid.'
+    };
+  }
+
+  if (!account.project_id || !account.client_email || !account.private_key) {
+    return {
+      status: 'failed',
+      details: 'Data service account Firebase tidak lengkap.'
+    };
+  }
+
+  const accessToken = await getFirebaseAccessToken(account);
 
   const tokensResponse = await fetch(
     `${env.SUPABASE_URL}/rest/v1/operator_push_tokens?active=eq.true&select=fcm_token`,
@@ -75,17 +117,28 @@ async function sendOperatorNotification(env, teacherName) {
   );
 
   if (!tokensResponse.ok) {
-    throw new Error('Tidak dapat mengambil token HP operator.');
+    return {
+      status: 'failed',
+      details: 'Gagal mengambil token HP operator dari Supabase.'
+    };
   }
 
   const tokens = await tokensResponse.json();
 
   if (!tokens.length) {
-    console.log('Belum ada HP operator yang terdaftar.');
-    return;
+    return {
+      status: 'no_operator_token',
+      total: 0,
+      details: 'Belum ada token HP operator yang aktif.'
+    };
   }
 
-  const url = `https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`;
+  const url =
+    `https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`;
+
+  let sent = 0;
+  let failed = 0;
+  const errors = [];
 
   for (const item of tokens) {
     const response = await fetch(url, {
@@ -110,10 +163,30 @@ async function sendOperatorNotification(env, teacherName) {
       })
     });
 
-    if (!response.ok) {
-      console.error('FCM gagal mengirim:', await response.text());
+    if (response.ok) {
+      sent++;
+    } else {
+      failed++;
+
+      let detail = 'FCM menolak pengiriman.';
+
+      try {
+        const result = await response.json();
+        detail = result.error?.message || detail;
+      } catch {}
+
+      errors.push(detail);
+      console.error('FCM ERROR:', detail);
     }
   }
+
+  return {
+    status: failed === 0 ? 'sent' : sent > 0 ? 'partial' : 'failed',
+    total: tokens.length,
+    sent,
+    failed,
+    details: errors
+  };
 }
 
 async function getFirebaseAccessToken(account) {
@@ -167,21 +240,26 @@ async function getFirebaseAccessToken(account) {
   const assertion =
     `${unsignedToken}.${base64urlBytes(new Uint8Array(signature))}`;
 
-  const response = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
-    },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion
-    })
-  });
+  const response = await fetch(
+    'https://oauth2.googleapis.com/token',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion
+      })
+    }
+  );
 
   const result = await response.json();
 
   if (!response.ok || !result.access_token) {
-    throw new Error('Gagal mendapatkan akses Firebase.');
+    throw new Error(
+      result.error_description || result.error || 'Gagal mendapatkan akses Firebase.'
+    );
   }
 
   return result.access_token;
@@ -193,6 +271,7 @@ function base64url(value) {
 
 function base64urlBytes(bytes) {
   let binary = '';
+
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
   }
